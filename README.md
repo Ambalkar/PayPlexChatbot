@@ -51,3 +51,11 @@ It features a full-stack AI-powered Customer Support Chatbot supporting Web Chat
 ## Generated Submission Artifact
 The primary requirement of this assignment is the comprehensive Excel Submission Workbook.
 It was generated programmatically and can be found in the root directory: `Payplex_AI_Assignment.xlsx`.
+
+## Screenshots
+
+### Admin Dashboard & File Upload
+![Admin Dashboard](frontend/src/assets/Screenshot%202026-08-15%20092319.png)
+
+### Chatbot Interface
+![Chatbot UI](frontend/src/assets/Screenshot%202026-08-15%20093122.png)
