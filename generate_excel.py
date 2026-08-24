@@ -152,10 +152,10 @@ def create_excel():
     format_sheet(ws7, headers7)
     data7 = [
         ("1", "Meta API", "Sends POST to /api/webhook", "User WhatsApp Message", "JSON Payload", "Retry mechanism from Meta"),
-        ("2", "Express Webhook", "Validates payload & returns 200 OK", "JSON Payload", "HTTP 200", "Returns 404 if invalid structure"),
+        ("2", "Express Webhook", "Validates payload & returns 200 OK EARLY", "JSON Payload", "HTTP 200", "Prevents Meta retry loops"),
         ("3", "User Service", "Finds/Creates user by phone", "Phone Number", "User Object", "Creates default user profile"),
-        ("4", "Chat Controller", "Generates AI response via FAISS RAG", "Message text", "AI Text Response", "Fallback 'I am currently unavailable'"),
-        ("5", "Meta API", "Sends response to user", "AI Text Response", "WhatsApp Message delivery", "Logs error if API token invalid")
+        ("4", "Chat Controller", "Generates AI response via FAISS RAG", "Message text", "AI Text Response", "Try-catch fallback to generic support message if AI fails"),
+        ("5", "Meta API v20.0", "Sends response to user via Graph API", "AI Text Response", "WhatsApp Message delivery", "Logs error if API token is invalid or expired")
     ]
     write_data(ws7, data7)
 
@@ -231,7 +231,8 @@ def create_excel():
         ("Vector DB", "FAISS runs purely in-memory (RAM)", "Memory limits with millions of documents", "Sync to disk periodically or use Pinecone for massive scaling", "Medium"),
         ("Auth", "Admin dashboard is not protected by login", "Security risk if deployed publicly", "Add JWT Authentication", "High"),
         ("Rate Limiting", "No API rate limits", "Cost abuse risk for Gemini API", "Add express-rate-limit", "High"),
-        ("File Handling", "Files stored in memory buffer temporarily", "Very large PDFs might cause memory spikes", "Stream files to temp storage before parsing", "Low")
+        ("File Handling", "Files stored in memory buffer temporarily", "Very large PDFs might cause memory spikes", "Stream files to temp storage before parsing", "Low"),
+        ("WhatsApp Token", "Temporary Developer Tokens expire in 24 hours", "Chatbot stops replying if token expires", "Publish the Meta App for a permanent system user token", "High")
     ]
     write_data(ws12, data12)
 

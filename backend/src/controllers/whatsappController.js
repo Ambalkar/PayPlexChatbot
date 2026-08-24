@@ -28,6 +28,10 @@ exports.receiveMessage = async (req, res) => {
         const body = req.body;
 
         if (body.object) {
+            // Always return 200 OK early to prevent WhatsApp retries
+            // Meta requires 200 OK for ALL webhooks, including status updates.
+            res.sendStatus(200);
+
             if (
                 body.entry &&
                 body.entry[0].changes &&
@@ -39,10 +43,8 @@ exports.receiveMessage = async (req, res) => {
                 const from = body.entry[0].changes[0].value.messages[0].from; // sender phone
                 const msgBody = body.entry[0].changes[0].value.messages[0].text.body;
                 
+                console.log(`[WA] Message from ${from}: "${msgBody}"`);
                 const userName = body.entry[0].changes[0].value.contacts?.[0]?.profile?.name || "WhatsApp User";
-
-                // Return 200 OK early to prevent WhatsApp retries
-                res.sendStatus(200);
 
                 // Find or create user
                 let user = await User.findOne({ phone: from });
@@ -64,15 +66,23 @@ exports.receiveMessage = async (req, res) => {
                 history = history.reverse();
 
                 // Generate AI Response
-                const aiResponseContent = await aiService.generateResponse(msgBody, history);
+                console.log(`[WA] Generating AI response...`);
+                let aiResponseContent;
+                try {
+                    aiResponseContent = await aiService.generateResponse(msgBody, history);
+                    console.log(`[WA] AI response generated: "${aiResponseContent.substring(0, 80)}..."`);
+                } catch (aiError) {
+                    console.error("[WA] AI generation failed:", aiError.message);
+                    aiResponseContent = "I'm sorry, I'm having trouble generating a response right now. Please contact support@payplex.com for help.";
+                }
 
                 // Save AI response
                 await Message.create({ conversationId: conversation._id, role: 'assistant', content: aiResponseContent });
 
                 // Send message back via WhatsApp API
+                console.log(`[WA] Sending reply to ${from}...`);
                 await sendWhatsAppMessage(phoneNumberId, from, aiResponseContent);
-            } else {
-                res.sendStatus(404);
+                console.log(`[WA] Reply sent successfully!`);
             }
         } else {
             res.sendStatus(404);
@@ -93,7 +103,7 @@ const sendWhatsAppMessage = async (phoneNumberId, to, text) => {
 
         await axios({
             method: "POST",
-            url: `https://graph.facebook.com/v17.0/${phoneNumberId}/messages`,
+            url: `https://graph.facebook.com/v20.0/${phoneNumberId}/messages`,
             data: {
                 messaging_product: "whatsapp",
                 to: to,
